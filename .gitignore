@@ -1,3 +1,7 @@
+## Update identity (in Command line/Terminal):
+# git config --global user.name "George.Li"
+# git config --global user.email "george.li@lifamy.com"
+
 # ---> Node
 # Logs
 logs
@@ -143,7 +147,8 @@ dist
 .LSOverride
 
 # Icon must end with two \r
-Icon
+Icon
+
 
 # Thumbnails
 ._*

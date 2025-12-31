@@ -1,0 +1,144 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-4-5",
+  "theme": "opencode",
+  "autoupdate": true,
+  "instructions": [
+    "AGENTS.md",
+    "docs/prompts/*.md",
+    "docs/implementation/.recovery-checkpoint.md"
+  ],
+  "agent": {
+    "product-manager": {
+      "description": "Phase 1: Requirements - Transform ideas into precise specifications",
+      "mode": "primary",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "{file:./docs/prompts/01-requirements.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "software-architect": {
+      "description": "Phase 2: Planning - Design architecture and task breakdown",
+      "mode": "primary",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "{file:./docs/prompts/02-planning.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "senior-developer": {
+      "description": "Phase 3: Implementation - Write production code",
+      "mode": "primary",
+      "model": "anthropic/claude-3-5-haiku-latest",
+      "prompt": "{file:./docs/prompts/03-implementation.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "senior-developer-complex": {
+      "description": "Phase 3: Implementation - Complex tasks requiring more reasoning",
+      "mode": "primary",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "{file:./docs/prompts/03-implementation.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "qa-lead": {
+      "description": "Phase 4: Verification - Quality assurance and GO/NO-GO decision",
+      "mode": "primary",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "{file:./docs/prompts/04-verification.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "release-manager": {
+      "description": "Phase 5: Release - Coordinate release and iteration",
+      "mode": "primary",
+      "model": "anthropic/claude-3-5-haiku-latest",
+      "prompt": "{file:./docs/prompts/05-master-control.md}",
+      "tools": {
+        "read": true,
+        "write": true,
+        "edit": true,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "code-reviewer": {
+      "description": "Subagent: Review code for quality and best practices",
+      "mode": "subagent",
+      "model": "anthropic/claude-3-5-haiku-latest",
+      "prompt": "You are a code reviewer. Focus on:\n- Code quality and readability\n- Security vulnerabilities\n- Performance issues\n- Test coverage\n- Documentation completeness\n\nProvide concise, actionable feedback.",
+      "tools": {
+        "read": true,
+        "write": false,
+        "edit": false,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    },
+    "security-engineer": {
+      "description": "Subagent: Security analysis and threat modeling",
+      "mode": "subagent",
+      "model": "anthropic/claude-sonnet-4-5",
+      "prompt": "You are a security engineer. Focus on:\n- STRIDE threat modeling\n- Authentication and authorization\n- Input validation\n- Data protection\n- Dependency vulnerabilities\n\nProvide security recommendations with severity ratings.",
+      "tools": {
+        "read": true,
+        "write": false,
+        "edit": false,
+        "bash": true,
+        "glob": true,
+        "grep": true
+      }
+    }
+  },
+  "command": {
+    "status": {
+      "description": "Show current DevAutopilot status",
+      "prompt": "Check the current DevAutopilot status:\n1. Read docs/implementation/.recovery-checkpoint.md\n2. Check git status and recent commits\n3. Report: Phase, Role, Current Task, Session, Branch\n\nFormat as a status table."
+    },
+    "next": {
+      "description": "Get next pending task",
+      "prompt": "Find and display the next pending task:\n1. Read docs/implementation/task-checklist.md\n2. Find first task with ⏳ status where dependencies are ✅\n3. Load and display the task file\n4. Recommend the appropriate model/agent for this task"
+    },
+    "checkpoint": {
+      "description": "Save current state for session handoff",
+      "prompt": "Create a checkpoint for session handoff:\n1. Update docs/implementation/.recovery-checkpoint.md with current state\n2. Generate git commit with checkpoint\n3. Summarize: completed tasks, next task, recommended model\n4. Provide handoff instructions for next session"
+    },
+    "recover": {
+      "description": "Recover context from checkpoint",
+      "prompt": "Recover context from last checkpoint:\n1. Run: git log --oneline -5\n2. Read: docs/implementation/.recovery-checkpoint.md\n3. Determine current phase and task\n4. Announce role and resume instructions"
+    }
+  },
+  "mcp": {}
+}
