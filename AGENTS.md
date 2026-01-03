@@ -1,269 +1,257 @@
-# Agent Instructions for FocusOn/DevAutopilot
+# FocusOn - Agent Development Guide
+
+This guide provides essential information for AI coding agents working on the FocusOn Tauri application.
 
 ## Project Overview
-**Documentation Framework** for DevAutopilot v1.2 methodology system. This is a 5-phase software development lifecycle with role-based execution for OpenCode.
 
----
+**Stack**: Tauri v2 + Vite + TypeScript + Vanilla JS/CSS + Rust  
+**Package Manager**: pnpm  
+**Node Target**: ES2020  
+**Rust Edition**: 2021  
+**TypeScript**: ~5.6.2
 
-## Build/Test Commands
+## Build & Development Commands
 
-### Setup
 ```bash
-# Initialize documentation structure
-./init-docs.sh
+# Install dependencies
+pnpm install
 
-# Verify structure created
-ls -R docs/
+# Development mode (hot reload)
+pnpm dev
+
+# Build TypeScript and create production bundle
+pnpm build
+
+# Preview production build
+pnpm preview
+
+# Tauri-specific commands
+pnpm tauri dev          # Run Tauri app in dev mode
+pnpm tauri build        # Build production Tauri app
+pnpm tauri info         # Show Tauri environment info
 ```
 
-### Validation
+### Rust Commands
+
 ```bash
-# Check markdown syntax (if markdownlint installed)
-markdownlint docs/**/*.md
+cd src-tauri
 
-# Verify JSON configuration
-cat docs/opencode.json | jq '.'
+# Build Rust code
+cargo build
 
-# Check git status
-git status
+# Build release version
+cargo build --release
 
-# View recent commits
-git log --oneline -5
+# Run tests
+cargo test
+
+# Run specific test
+cargo test test_name
+
+# Run tests with output
+cargo test -- --nocapture
+
+# Check code without building
+cargo check
+
+# Format code
+cargo fmt
+
+# Lint with Clippy
+cargo clippy
 ```
 
-### Single File Validation
+### Running Single Tests
+
+**TypeScript/JavaScript**: No test framework configured yet. To add:
 ```bash
-# Validate specific markdown file
-markdownlint docs/prompts/01-requirements.md
+# Install Vitest (recommended for Vite projects)
+pnpm add -D vitest
 
-# Check specific JSON file
-jq '.' docs/opencode.json
+# Run all tests
+pnpm test
 
-# Preview markdown rendering
-cat docs/architecture/tasks/_index.md
+# Run specific test file
+pnpm test path/to/file.test.ts
+
+# Run tests in watch mode
+pnpm test --watch
 ```
 
----
+**Rust**: Use cargo test with filter:
+```bash
+cargo test greet  # Runs tests matching "greet"
+cargo test --test integration_test_name  # Run specific integration test
+```
 
 ## Code Style Guidelines
 
-### Markdown Formatting
+### TypeScript/JavaScript
 
-**Headers**
-- Use ATX-style: `# H1`, `## H2`, `### H3`
-- Single blank line before and after headers
-- Use sentence case: "Task checklist" not "Task Checklist"
+**Imports**:
+- Use ES6 module syntax (`import`/`export`)
+- Group imports: external packages first, then local modules
+- Use named imports when possible
+- Tauri API imports: `import { invoke } from "@tauri-apps/api/core"`
 
-**Tables**
-- Always include header separator: `|---|`
-- Align content left with single spaces
-- Use for structured data and status tracking
+```typescript
+// Good
+import { invoke } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-opener";
 
-**Code Blocks**
-- Use fenced blocks with language: \`\`\`bash
-- Indent with spaces: 2 for nested lists, 4 for code
-- Use inline code for commands: \`npm run test\`
-
-**Links**
-- Relative paths for internal docs: `[Task](./tasks/_index.md)`
-- Use absolute paths from root in nested locations
-
-**Status Markers**
-- ⏳ Pending | 🔄 In Progress | ✅ Complete
-- ❌ Failed | 🚫 Blocked | 🔀 Parallelizable
-
-### Shell Script Style
-
-**Script Headers**
-```bash
-#!/bin/bash
-# Description of script purpose
-
-set -e  # Exit on error
+// Local imports after external
+import { myFunction } from "./utils";
 ```
 
-**Variables**
-- Use UPPER_CASE for constants
-- Use lowercase for local variables
-- Quote all variable expansions: `"${var}"`
+**Formatting**:
+- 2 spaces for indentation
+- Semicolons required
+- Double quotes for strings
+- Trailing commas in multi-line objects/arrays
 
-**Error Handling**
-```bash
-if [ ! -f "required-file.md" ]; then
-  echo "Error: required-file.md not found"
-  exit 1
-fi
+**Types**:
+- Enable strict mode (already configured)
+- Explicit types for function parameters and return values
+- Use type annotations for variables when type isn't obvious
+- Prefer `interface` for object shapes, `type` for unions/intersections
+- Use `null` checks before DOM manipulation
+
+```typescript
+// Good
+let greetInputEl: HTMLInputElement | null;
+async function greet(): Promise<void> {
+  if (greetMsgEl && greetInputEl) {
+    greetMsgEl.textContent = await invoke("greet", {
+      name: greetInputEl.value,
+    });
+  }
+}
+
+// Bad - missing null checks
+greetMsgEl.textContent = await invoke("greet", { name: greetInputEl.value });
 ```
 
-### JSON Configuration
+**Naming Conventions**:
+- Variables/functions: `camelCase`
+- Classes/Interfaces: `PascalCase`
+- Constants: `UPPER_SNAKE_CASE`
+- Private properties: prefix with `_` (optional)
+- DOM element variables: suffix with `El` (e.g., `greetInputEl`)
 
-**Structure** (`docs/opencode.json`)
-- Use 2-space indentation
-- Include `$schema` for validation
-- Keep agent definitions consistent
+**Error Handling**:
+- Use try-catch for async operations
+- Handle Tauri invoke errors gracefully
+- Provide user-friendly error messages
+- Log errors to console in development
 
-**Agent Properties**
-- `description`: Brief, clear purpose
-- `mode`: "primary" or "subagent"
-- `model`: Full provider/model string
-- `prompt`: Inline or `{file:./path}`
-
----
-
-## File Structure
-
-```
-project/
-├── AGENTS.md              # This file
-├── README.md              # Project overview
-├── LICENSE                # MIT license
-├── .gitignore             # Git exclusions
-├── init-docs.sh           # Setup script
-└── docs/
-    ├── opencode.json      # Agent config
-    ├── PROJECT-SUMMARY.md
-    ├── CHANGELOG.md
-    ├── prompts/           # Phase-specific prompts
-    │   ├── 00-core.md
-    │   ├── 01-requirements.md
-    │   ├── 02-planning.md
-    │   ├── 03-implementation.md
-    │   ├── 04-verification.md
-    │   └── 05-master-control.md
-    ├── specifications/    # Locked specs
-    ├── architecture/      # Blueprints, tasks
-    │   ├── tasks/
-    │   │   ├── _index.md
-    │   │   ├── _parallel-groups.md
-    │   │   └── T-X.X.X.md
-    │   └── api-contracts/
-    ├── implementation/    # Tracking, logs
-    │   ├── .recovery-checkpoint.md
-    │   ├── task-checklist.md
-    │   ├── estimation-tracking.md
-    │   └── decision-log.md
-    ├── verification/      # Evidence packages
-    └── release/           # Release docs
+```typescript
+async function greet(): Promise<void> {
+  try {
+    const result = await invoke<string>("greet", { name: greetInputEl.value });
+    greetMsgEl.textContent = result;
+  } catch (error) {
+    console.error("Failed to greet:", error);
+    greetMsgEl.textContent = "Error: Could not greet";
+  }
+}
 ```
 
----
+### Rust
 
-## Naming Conventions
+**Formatting**:
+- Use `cargo fmt` before committing
+- 4 spaces for indentation (Rust standard)
+- Follow Rust naming conventions (snake_case for functions/variables)
 
-### Files
-- Markdown: `kebab-case.md`
-- Hidden files: `.recovery-checkpoint.md`
-- Task files: `T-X.X.X.md` (e.g., `T-1.2.3.md`)
-- Index files: `_index.md`, `_parallel-groups.md`
+**Tauri Commands**:
+- Use `#[tauri::command]` attribute for exposed functions
+- Keep commands simple and focused
+- Return `Result<T, String>` for operations that can fail
+- Use `&str` for read-only string parameters
 
-### Git Conventions
-**Branches**
-- `main` - production ready
-- `develop` - integration branch
-- `feature/M*` - milestone features
-- `task/T-*` - individual tasks
+```rust
+#[tauri::command]
+fn greet(name: &str) -> String {
+    format!("Hello, {}! You've been greeted from Rust!", name)
+}
 
-**Tags**
-- `v0.1.x-spec` - Phase 1 (Requirements)
-- `v0.2.x-plan` - Phase 2 (Planning)
-- `v0.3.x-impl` - Phase 3 (Implementation)
-- `v0.4.x-verify` - Phase 4 (Verification)
-- `v1.x.x` - Phase 5 (Release)
-
-**Commits**
-```
-[Type]: Brief description
-
-Role: [Role Name]
-[Optional details]
-```
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
-
----
-
-## Error Handling
-
-### Shell Scripts
-- Always use `set -e` for early exit
-- Check file existence before operations
-- Provide clear error messages
-- Use exit codes: 0 (success), 1 (error)
-
-### Documentation
-- Validate markdown syntax before commit
-- Check all internal links are valid
-- Ensure task dependencies are correct
-- Verify status markers are consistent
-
----
-
-## Agent-Specific Guidelines
-
-### When Writing Documentation
-1. **Always check recovery checkpoint** first
-2. **Read existing docs** before creating new ones
-3. **Update status immediately** (⏳→🔄→✅)
-4. **Log decisions** in `decision-log.md`
-5. **Track time** in `estimation-tracking.md`
-
-### When Modifying Structure
-1. Update `init-docs.sh` if adding directories
-2. Update `opencode.json` if changing agents
-3. Update `AGENTS.md` if changing workflow
-4. Test structure with clean initialization
-
-### Before Committing
-```bash
-# Verify structure
-ls -R docs/ | grep -E "\.(md|json)$"
-
-# Check for broken references
-grep -r "\[.*\](.*)" docs/ --include="*.md"
-
-# Validate JSON
-find docs/ -name "*.json" -exec jq '.' {} \;
+// With error handling
+#[tauri::command]
+fn process_data(data: &str) -> Result<String, String> {
+    if data.is_empty() {
+        return Err("Data cannot be empty".to_string());
+    }
+    Ok(format!("Processed: {}", data))
+}
 ```
 
----
+**Error Handling**:
+- Use `Result<T, E>` for fallible operations
+- Use `expect()` only when panic is acceptable
+- Prefer `?` operator for error propagation
+- Provide descriptive error messages
 
-## Recovery Protocol
+**Linting**:
+- Run `cargo clippy` before committing
+- Address all warnings
+- Use `#[allow(clippy::lint_name)]` sparingly with justification
 
-On new session or context loss:
-1. Run `git log --oneline -5`
-2. Read `docs/implementation/.recovery-checkpoint.md`
-3. Determine current phase and role
-4. Announce role and resume work
+## Project Structure
 
----
+```
+FocusOn/
+├── src/                    # Frontend TypeScript/JS code
+│   ├── main.ts            # Main entry point
+│   ├── styles.css         # Global styles
+│   └── assets/            # Static assets
+├── src-tauri/             # Rust backend
+│   ├── src/
+│   │   ├── main.rs       # Rust entry point
+│   │   └── lib.rs        # Tauri commands and logic
+│   ├── Cargo.toml        # Rust dependencies
+│   └── tauri.conf.json   # Tauri configuration
+├── docs/                  # CodePilot documentation
+└── index.html            # HTML entry point
+```
 
-## Best Practices
+## Development Workflow
 
-1. **Documentation is code** - treat it with same rigor
-2. **DRY principle** - reference, don't duplicate
-3. **Version everything** - commit frequently with clear messages
-4. **Status tracking** - always keep task status current
-5. **Timestamps** - use ISO 8601 or relative timestamps
-6. **Checkpoints** - create before phase transitions
-7. **Single responsibility** - one concern per document
-8. **Consistency** - follow existing patterns
+1. **Frontend changes**: Edit files in `src/`, hot reload active with `pnpm dev`
+2. **Backend changes**: Edit `src-tauri/src/`, requires restart of `pnpm tauri dev`
+3. **Add Tauri command**: 
+   - Define in `src-tauri/src/lib.rs` with `#[tauri::command]`
+   - Register in `invoke_handler![]` macro
+   - Call from frontend with `invoke("command_name", { args })`
+4. **Testing**: Write tests alongside code, run frequently
+5. **Before commit**: Run `cargo fmt`, `cargo clippy`, and `pnpm build`
 
----
+## Common Patterns
 
-## Agent Configuration
+**Tauri IPC (Inter-Process Communication)**:
+```typescript
+// Frontend
+const result = await invoke<ReturnType>("command_name", { 
+  paramName: value 
+});
+```
 
-Agents defined in `docs/opencode.json`:
+```rust
+// Backend
+#[tauri::command]
+fn command_name(param_name: Type) -> ReturnType {
+    // Implementation
+}
+```
 
-| Agent | Model | Phase | Purpose |
-|-------|-------|-------|---------|
-| `@product-manager` | Sonnet 4 | 1 | Requirements gathering |
-| `@software-architect` | Sonnet 4 | 2 | Architecture design |
-| `@senior-developer` | Haiku | 3 | Implementation (simple) |
-| `@senior-developer-complex` | Sonnet 4 | 3 | Implementation (complex) |
-| `@qa-lead` | Sonnet 4 | 4 | Verification |
-| `@release-manager` | Haiku/Sonnet | 5 | Release coordination |
-| `@code-reviewer` | Haiku | * | Code review |
-| `@security-engineer` | Sonnet 4 | * | Security analysis |
+**Async Operations**:
+- Use `async/await` in TypeScript
+- Use `async fn` in Rust for async Tauri commands
+- Handle promises properly, don't leave them floating
 
----
+## Notes
 
-*Version: 1.2 | Last Updated: 2025-12-31*
+- Vite dev server runs on port 1420 (strict)
+- HMR on port 1421
+- Don't watch `src-tauri/` from Vite (already configured)
+- Tauri v2 uses a different API structure than v1
+- This is a vanilla TypeScript project (no framework like React/Vue)

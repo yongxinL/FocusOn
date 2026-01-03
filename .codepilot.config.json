@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "last_updated": "2026-01-03T22:01:06Z",
+  "feature_tier": "full",
+  "git_integration": {
+    "enabled": true,
+    "mode": "automatic",
+    "commit_on_phase_complete": true,
+    "commit_per_task": true
+  },
+  "mcp_tools": {
+    "available": ["web_search", ""],
+    "version_checking": {
+      "enabled": true,
+      "auto_check": true,
+      "preferred_mcp": "web_search",
+      "check_security_advisories": true
+    }
+  },
+  "individual_task_files": true,
+  "checkpoints": { "enabled": true },
+  "knowledge_base": { "enabled": true },
+  "portfolio": { "enabled": true },
+  "optional_agents": {
+    "version_checker": true,
+    "data_interpreter": true
+  }
+}
