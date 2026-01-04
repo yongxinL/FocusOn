@@ -26,4 +26,9 @@ rusqlite = { version = "0.31", features = ["bundled", "chrono"] }
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.6", features = ["v4", "serde"] }
 dirs = "5.0"
+notify = "6.1"
+pulldown-cmark = "0.9"
+regex = "1.10"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["full"] }
 

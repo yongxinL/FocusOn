@@ -418,3 +418,65 @@ function convertTag(tag: any): Tag {
     createdAt: tag.created_at,
   };
 }
+
+// ============================================================================
+// Vault - Obsidian Integration
+// ============================================================================
+
+/**
+ * Vault statistics interface
+ */
+export interface VaultStats {
+  vaultPath: string;
+  fileCount: number;
+  syncedCount: number;
+  unsyncedCount: number;
+}
+
+/**
+ * Set the Obsidian vault path
+ */
+export async function setVaultPath(path: string): Promise<void> {
+  await invoke("set_vault_path", { path });
+}
+
+/**
+ * Get the current vault path
+ */
+export async function getVaultPath(): Promise<string | null> {
+  return await invoke<string | null>("get_vault_path");
+}
+
+/**
+ * Sync entire vault with database
+ */
+export async function syncVault(vaultPath: string): Promise<number> {
+  return await invoke<number>("sync_vault", { vault_path: vaultPath });
+}
+
+/**
+ * Sync a single file
+ */
+export async function syncFile(vaultPath: string, filePath: string): Promise<number> {
+  return await invoke<number>("sync_file", { vault_path: vaultPath, file_path: filePath });
+}
+
+/**
+ * Delete a file from vault
+ */
+export async function deleteFileFromVault(vaultPath: string, filePath: string): Promise<void> {
+  await invoke("delete_file_from_vault", { vault_path: vaultPath, file_path: filePath });
+}
+
+/**
+ * Get vault statistics
+ */
+export async function getVaultStats(vaultPath: string): Promise<VaultStats> {
+  const stats = await invoke<any>("get_vault_stats", { vault_path: vaultPath });
+  return {
+    vaultPath: stats.vault_path,
+    fileCount: stats.file_count,
+    syncedCount: stats.synced_count,
+    unsyncedCount: stats.unsynced_count,
+  };
+}

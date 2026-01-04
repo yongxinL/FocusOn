@@ -4,8 +4,11 @@
 /// It contains all the backend logic, commands, and state management.
 pub mod commands;
 pub mod db;
+pub mod parser;
 pub mod state;
+pub mod sync;
 pub mod utils;
+pub mod watcher;
 
 use db::Database;
 use state::AppState;
@@ -65,6 +68,13 @@ pub fn run() {
             commands::get_note_tags,
             // Database - Stats
             commands::get_database_stats,
+            // Vault commands
+            commands::set_vault_path,
+            commands::get_vault_path,
+            commands::sync_vault,
+            commands::sync_file,
+            commands::delete_file_from_vault,
+            commands::get_vault_stats,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
